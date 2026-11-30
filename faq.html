@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ &amp; Privacy Policy — THE OTHER SIDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<main>
+    <section class="page-hero">
+        <p class="small-title">FAQ &amp; privacy</p>
+        <h1>Good to know.</h1>
+        <p class="lead">Quick answers, and a plain-language look at how your data is handled.</p>
+    </section>
+
+    <div class="toc">
+        <a class="chip" href="#faq">Questions</a>
+        <a class="chip" href="#privacy">Privacy policy</a>
+    </div>
+
+    <section class="section" id="faq" style="padding-top:20px">
+        <div class="faq-search"><input id="fsearch" type="search" placeholder="Search questions…" aria-label="Search questions"></div>
+        <div class="faq" id="faq-list">
+            <details><summary>How do I earn XP?</summary><p>Visit pages, complete experiences, take the quiz, spin the wheel, play the arcade games, read posts, write journal entries and finish the daily quest. Every 100 XP is a new level.</p></details>
+            <details><summary>What are Experience Kits?</summary><p>A box with everything you need for one new experience, plus a step-by-step guide card. Order from the Services page or the Contact page.</p></details>
+            <details><summary>How do Guided Sessions work?</summary><p>Small groups of up to eight people, led by a teacher who loves the topic. No experience needed. Contact us to book a time.</p></details>
+            <details><summary>Can my company book a Team Day?</summary><p>Yes. Team Days are tailored to your group, on-site or remote. Request a quote on the Contact page.</p></details>
+            <details><summary>Where is my progress saved?</summary><p>In your own browser, on your own device. There are no accounts. Clearing your browser's site data will reset your passport.</p></details>
+            <details><summary>Can I move my progress to another device?</summary><p>Not at the moment, because progress lives only in the browser where you earned it.</p></details>
+            <details><summary>How do I start over?</summary><p>Use the "Clear my data" button in the privacy section below, or "Reset all progress" at the bottom of your Passport.</p></details>
+            <details><summary>Is there a secret?</summary><p>There might be. Some people say an old arcade cheat code still works. Others say the little star in the footer likes attention.</p></details>
+            <details><summary>How do I contact you?</summary><p>Use the form on the <a href="contact.html"><u>Contact page</u></a>. We reply within two working days.</p></details>
+        </div>
+    </section>
+
+    <section class="policy" id="privacy">
+        <div class="section-heading" style="margin-bottom:10px"><span></span><h2>Privacy policy</h2><span></span></div>
+        <p style="text-align:center"><span class="stamp-date">Last updated: November 30, 2026</span></p>
+
+        <h3>The short version</h3>
+        <p>We keep this site simple. We don't have accounts, we don't run advertising trackers, and we don't sell data. Your game progress stays on your own device.</p>
+
+        <h3>What is stored on your device</h3>
+        <p>To remember your progress, the site uses your browser's local storage to save:</p>
+        <ul>
+            <li>your XP, level, badges, streak and completed experiences,</li>
+            <li>your quiz result and arcade high scores,</li>
+            <li>the name you enter on your Passport and any journal entries you write,</li>
+            <li>which blog posts and case studies you have opened.</li>
+        </ul>
+        <p>This information never leaves your browser through this site. You can erase it at any time.</p>
+
+        <h3>What we do not do</h3>
+        <ul>
+            <li>We do not use analytics or advertising cookies on these pages.</li>
+            <li>We do not ask you to create an account.</li>
+            <li>We do not sell or share your information.</li>
+        </ul>
+
+        <h3>Third-party content</h3>
+        <p>Pages load fonts from Google Fonts and some photos from Unsplash. Requesting these files means those services can see your IP address and browser details, under their own privacy policies.</p>
+
+        <h3>The contact form</h3>
+        <p>When you send a message, the form opens your own email app with the message prepared. Nothing is sent until you press send there. Any message you send is used only to reply to you.</p>
+
+        <h3>Your choices</h3>
+        <p>You can clear everything this site has saved on your device with the button below, or by clearing your browser's site data.</p>
+        <p><button class="ghost-button" id="clear">Clear my data</button></p>
+
+        <h3>Changes to this policy</h3>
+        <p>If we change how the site handles data, we will update this page and the date above.</p>
+
+        <h3>Questions</h3>
+        <p>Get in touch through the <a href="contact.html"><u>Contact page</u></a>.</p>
+    </section>
+</main>
+
+<script src="script.js"></script>
+<script>
+    (function () {
+        const items = Array.from(document.querySelectorAll('#faq-list details'));
+        document.getElementById('fsearch').addEventListener('input', function (ev) {
+            const q = ev.target.value.trim().toLowerCase();
+            items.forEach(function (d) { d.style.display = d.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+        });
+        document.getElementById('clear').onclick = function () {
+            if (confirm('Clear your XP, badges, stamps, name and journal from this device?')) TOS.reset();
+        };
+    })();
+</script>
+</body>
+</html>

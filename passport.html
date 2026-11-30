@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passport — THE OTHER SIDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<main>
+    <section class="page-hero">
+        <p class="small-title">Your progress</p>
+        <h1>Your Passport.</h1>
+    </section>
+
+    <section class="passport-top">
+        <div class="avatar" id="avatar">✧</div>
+        <div>
+            <h2 id="p-name">Traveller</h2>
+            <small id="p-title"></small>
+            <div class="bar"><i id="p-fill"></i></div>
+            <small id="p-next"></small>
+            <div class="name-edit">
+                <input id="name-in" placeholder="Your name" maxlength="20" aria-label="Your name">
+                <button class="main-button" id="name-save">Save</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="wrap">
+        <h2 class="h serif">Badges</h2>
+        <p class="sub" id="b-sub"></p>
+        <div class="badges" id="badges"></div>
+
+        <h2 class="h serif">Stamps</h2>
+        <p class="sub">Complete experiences in Discover or Spin to collect them.</p>
+        <div class="stamps" id="stamps"></div>
+
+        <h2 class="h serif">Journal</h2>
+        <p class="sub">Write about what you tried. +10 XP per entry (up to 3 a day).</p>
+        <div class="journal-form">
+            <div class="moods" id="moods">
+                <button data-m="🤩">🤩</button><button data-m="😊" class="on">😊</button><button data-m="😌">😌</button><button data-m="😬">😬</button><button data-m="🤔">🤔</button>
+            </div>
+            <textarea id="j-text" rows="3" placeholder="What did you try? How did it feel?"></textarea>
+            <button class="main-button" id="j-save">Add entry</button>
+        </div>
+        <div class="entries" id="entries"></div>
+
+        <button class="danger" id="reset">Reset all progress</button>
+    </div>
+</main>
+
+<script src="script.js"></script>
+<script>
+    (function () {
+        const $ = function (id) { return document.getElementById(id); };
+        let mood = '😊';
+
+        function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+        function render(S) {
+            const lvl = TOS.levelOf(S.xp);
+            const name = S.name || 'Traveller';
+            $('p-name').textContent = name + '\'s Passport';
+            $('avatar').textContent = S.name ? S.name[0].toUpperCase() : '✧';
+            $('p-title').textContent = 'Level ' + lvl + ' · ' + TOS.titleOf(S.xp) + ' · ' + S.xp + ' XP · ' + S.streak + '-day streak 🔥';
+            $('p-fill').style.width = (S.xp % 100) + '%';
+            $('p-next').textContent = (100 - S.xp % 100) + ' XP to level ' + (lvl + 1);
+
+            $('b-sub').textContent = S.badges.length + ' of ' + TOS.BADGES.length + ' unlocked';
+            $('badges').innerHTML = TOS.BADGES.map(function (b) {
+                const on = S.badges.includes(b.id);
+                return '<div class="badge ' + (on ? 'unlocked' : 'locked') + '"><span class="i">' + b.icon + '</span><h4>' + b.name + '</h4><p>' + (on || b.id !== 'secret' ? b.desc : 'It\'s a secret…') + '</p></div>';
+            }).join('');
+
+            $('stamps').innerHTML = TOS.EXPERIENCES.map(function (e) {
+                const got = S.done.includes(e.id);
+                return '<div class="stampbox' + (got ? ' got' : '') + '">' + (got ? e.emoji : '?') + '<small>' + (got ? e.tag : '???') + '</small></div>';
+            }).join('');
+
+            $('entries').innerHTML = S.journal.slice().reverse().map(function (j) {
+                return '<div class="entry"><small>' + j.mood + ' ' + j.date + '</small><p>' + esc(j.text) + '</p></div>';
+            }).join('');
+        }
+
+        $('name-save').onclick = function () {
+            const v = $('name-in').value.trim();
+            if (!v) return;
+            TOS.state.name = v;
+            TOS.save();
+            TOS.toast('Nice to meet you, <b>' + esc(v) + '</b> ✧');
+            $('name-in').value = '';
+        };
+
+        document.querySelectorAll('#moods button').forEach(function (b) {
+            b.onclick = function () {
+                mood = b.dataset.m;
+                document.querySelectorAll('#moods button').forEach(function (x) { x.classList.toggle('on', x === b); });
+            };
+        });
+
+        $('j-save').onclick = function () {
+            const t = $('j-text').value.trim();
+            if (!t) { TOS.toast('Write a few words first ✍️'); return; }
+            const S = TOS.state, d = TOS.today();
+            const todayCount = S.journal.filter(function (j) { return j.date === d; }).length;
+            S.journal.push({ date: d, mood: mood, text: t });
+            $('j-text').value = '';
+            if (todayCount < 3) TOS.addXP(10, 'Journal entry'); else { TOS.toast('Saved (daily XP limit reached)'); TOS.save(); }
+        };
+
+        $('reset').onclick = function () {
+            if (confirm('Reset your XP, badges, stamps and journal? This cannot be undone.')) TOS.reset();
+        };
+
+        TOS.onUpdate(render);
+    })();
+</script>
+</body>
+</html>

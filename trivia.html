@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Trail — THE OTHER SIDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .trail { max-width: 640px; margin: 0 auto 60px; padding: 0 5%; text-align: center; }
+        .trail-path { display: flex; justify-content: center; gap: 8px; margin: 6px 0 22px; }
+        .trail-path i { width: 34px; height: 34px; border-radius: 50%; background: var(--mist); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 15px; transition: .3s; }
+        .trail-path i.cur { background: var(--gold); transform: scale(1.15); }
+        .trail-path i.ok { background: #3E6B55; color: #fff; }
+        .trail-path i.no { background: var(--creative); color: #fff; }
+        .tq { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 32px; box-shadow: 0 18px 40px rgba(32,61,51,.07); }
+        .tq .cat { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--soft); }
+        .tq h2 { font-size: 26px; margin: 8px 0 22px; }
+        .tans { display: grid; gap: 10px; }
+        .tans button { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; font: inherit; font-size: 16px; color: var(--green); cursor: pointer; transition: .2s; text-align: left; }
+        .tans button:hover:not([disabled]) { border-color: var(--olive); transform: translateX(4px); }
+        .tans button.right { border-color: #3E6B55; background: #E5F0E8; }
+        .tans button.wrong { border-color: var(--creative); background: #F8E4DA; }
+        .tfb { margin-top: 18px; color: var(--soft); min-height: 44px; }
+        .tfb b { color: var(--green); }
+    </style>
+</head>
+<body>
+
+<main>
+    <section class="page-hero">
+        <p class="small-title">Test your curiosity</p>
+        <h1>Trivia Trail.</h1>
+        <p class="lead">Six questions about art, travel, music and nature. Keep a streak going for bonus XP.</p>
+    </section>
+
+    <section class="trail">
+        <div class="game-stats">
+            <div><b id="t-score">0</b>Correct</div>
+            <div><b id="t-streak">0</b>Streak</div>
+            <div><b id="t-best">0</b>Best</div>
+        </div>
+        <div class="trail-path" id="path"></div>
+        <div class="tq" id="tq"></div>
+    </section>
+</main>
+
+<script src="script.js"></script>
+<script>
+    (function () {
+        const BANK = [
+            { c: 'Art', q: 'Who painted "The Starry Night"?', a: ['Claude Monet', 'Vincent van Gogh', 'Pablo Picasso', 'Salvador Dalí'], r: 1, x: 'Van Gogh painted it in 1889 while staying in an asylum in Saint-Rémy.' },
+            { c: 'Art', q: 'Which three colours are the traditional primary colours in painting?', a: ['Red, yellow, blue', 'Red, green, blue', 'Orange, green, purple', 'Black, white, red'], r: 0, x: 'Mix those three and you can make most other colours on a palette.' },
+            { c: 'Craft', q: 'In pottery, shaping clay on a spinning wheel is called…', a: ['Casting', 'Throwing', 'Glazing', 'Carving'], r: 1, x: 'Potters "throw" clay onto the wheel, even though nothing is actually thrown far.' },
+            { c: 'Craft', q: 'Ikebana is the Japanese art of…', a: ['Paper folding', 'Flower arranging', 'Tea serving', 'Calligraphy'], r: 1, x: 'Ikebana focuses on line, balance and the space around the flowers.' },
+            { c: 'Craft', q: 'Origami is the art of folding…', a: ['Cloth', 'Paper', 'Leaves', 'Wire'], r: 1, x: 'It comes from the Japanese words for "fold" and "paper".' },
+            { c: 'Music', q: 'How many strings does a standard guitar have?', a: ['Four', 'Five', 'Six', 'Eight'], r: 2, x: 'Standard tuning from low to high is E A D G B E.' },
+            { c: 'Travel', q: 'Which city is home to the Colosseum?', a: ['Athens', 'Rome', 'Istanbul', 'Madrid'], r: 1, x: 'The Colosseum was finished around 80 AD and could seat tens of thousands.' },
+            { c: 'Travel', q: 'The Pyramids of Giza stand near which modern city?', a: ['Cairo', 'Luxor', 'Alexandria', 'Aswan'], r: 0, x: 'Giza sits on the edge of Greater Cairo.' },
+            { c: 'Travel', q: 'The Great Barrier Reef lies off the coast of which country?', a: ['Brazil', 'Indonesia', 'Australia', 'Mexico'], r: 2, x: 'It is the largest coral reef system on Earth.' },
+            { c: 'Travel', q: 'Mount Kilimanjaro is in which country?', a: ['Kenya', 'Ethiopia', 'Uganda', 'Tanzania'], r: 3, x: 'It is Africa\'s highest mountain, though you can see it clearly from Kenya too.' },
+            { c: 'Nature', q: 'The Northern Lights are also known as…', a: ['Aurora borealis', 'Aurora australis', 'The zodiacal light', 'Sun dogs'], r: 0, x: 'The southern version is called the aurora australis.' },
+            { c: 'Nature', q: 'Which is the largest hot desert in the world?', a: ['Gobi', 'Arabian', 'Sahara', 'Kalahari'], r: 2, x: 'The Sahara covers a huge part of North Africa.' },
+            { c: 'Nature', q: 'Which planet is nicknamed the Red Planet?', a: ['Venus', 'Mars', 'Mercury', 'Jupiter'], r: 1, x: 'Iron oxide (rust) in its soil gives Mars its colour.' },
+            { c: 'Nature', q: 'Which is the largest ocean on Earth?', a: ['Atlantic', 'Indian', 'Arctic', 'Pacific'], r: 3, x: 'The Pacific covers about a third of the planet\'s surface.' },
+            { c: 'Food', q: 'Which grain is the base of a traditional paella?', a: ['Rice', 'Couscous', 'Barley', 'Quinoa'], r: 0, x: 'Paella comes from Valencia, Spain.' }
+        ];
+        const $ = function (id) { return document.getElementById(id); };
+        let run, i, score, streak, bonus, locked;
+
+        function shuffle(a) { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
+        function stats() {
+            $('t-score').textContent = score; $('t-streak').textContent = streak; $('t-best').textContent = TOS.state.games.triviaBest;
+            $('path').innerHTML = run.map(function (_, k) { const r = run[k].res; return '<i class="' + (r === 1 ? 'ok' : r === 0 ? 'no' : (k === i ? 'cur' : '')) + '">' + (r === 1 ? '✓' : r === 0 ? '✕' : k + 1) + '</i>'; }).join('');
+        }
+        function start() {
+            run = shuffle(BANK.slice()).slice(0, 6).map(function (q) {
+                // shuffle answer order but keep track of the right one
+                const idx = shuffle([0, 1, 2, 3]);
+                return { c: q.c, q: q.q, x: q.x, a: idx.map(function (n) { return q.a[n]; }), r: idx.indexOf(q.r), res: null };
+            });
+            i = 0; score = 0; streak = 0; bonus = 0; locked = false;
+            show();
+        }
+        function show() {
+            const q = run[i]; locked = false;
+            $('tq').innerHTML = '<div class="cat">' + q.c + ' · question ' + (i + 1) + ' of 6</div><h2 class="serif">' + q.q + '</h2>' +
+                '<div class="tans">' + q.a.map(function (t, k) { return '<button data-k="' + k + '">' + t + '</button>'; }).join('') + '</div><div class="tfb" id="tfb"></div>';
+            $('tq').querySelectorAll('.tans button').forEach(function (b) { b.onclick = function () { answer(+b.dataset.k); }; });
+            stats();
+        }
+        function answer(k) {
+            if (locked) return; locked = true;
+            const q = run[i], btns = $('tq').querySelectorAll('.tans button');
+            btns.forEach(function (b, n) { b.disabled = true; if (n === q.r) b.classList.add('right'); });
+            if (k === q.r) {
+                score++; streak++; q.res = 1; if (streak >= 3) bonus += 2;
+                $('tfb').innerHTML = '<b>Correct!</b> ' + q.x + (streak >= 3 ? ' 🔥 Streak bonus!' : '');
+            } else {
+                btns[k].classList.add('wrong'); streak = 0; q.res = 0;
+                $('tfb').innerHTML = '<b>Not quite.</b> ' + q.x;
+            }
+            stats();
+            const more = document.createElement('button');
+            more.className = 'main-button'; more.style.marginTop = '14px';
+            more.textContent = i === 5 ? 'See my result →' : 'Next question →';
+            more.onclick = function () { if (i === 5) finish(); else { i++; show(); } };
+            $('tfb').appendChild(document.createElement('br')); $('tfb').appendChild(more);
+        }
+        function finish() {
+            const S = TOS.state;
+            const newBest = score > S.games.triviaBest;
+            if (newBest) S.games.triviaBest = score;
+            const xp = Math.min(50, score * 6 + bonus);
+            const msg = score === 6 ? 'Flawless. 🏆' : score >= 4 ? 'Sharp! 🎯' : score >= 2 ? 'Not bad, keep exploring.' : 'The trail is long. Try again!';
+            $('tq').innerHTML = '<h2 class="serif" style="font-size:34px">' + score + ' / 6</h2><p style="color:var(--soft);margin-bottom:6px">' + msg + (newBest && score > 0 ? ' New personal best!' : '') + '</p><p style="margin-bottom:18px"><b>+' + xp + ' XP</b></p><button class="main-button" id="again">Play again</button>';
+            $('again').onclick = start;
+            if (xp > 0) { TOS.confetti(score >= 4 ? 120 : 50); TOS.addXP(xp, 'Trivia: ' + score + '/6'); } else { TOS.save(); }
+            stats();
+        }
+        start();
+    })();
+</script>
+</body>
+</html>

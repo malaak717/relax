@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services — THE OTHER SIDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<main>
+    <section class="page-hero">
+        <p class="small-title">Services &amp; products</p>
+        <h1>Three ways to meet<br>your other side.</h1>
+        <p class="lead">Do it at home, do it with a guide, or bring your whole team. Prices below are placeholders you can edit.</p>
+    </section>
+
+    <section class="section" style="padding-top:36px">
+        <div class="tiers">
+            <div class="tier reveal">
+                <span class="ico">📦</span>
+                <h3>Experience Kits</h3>
+                <div class="price">From $29 <small>/ kit</small></div>
+                <p>Everything you need for one new experience, delivered in a box.</p>
+                <ul><li>All materials included</li><li>Step-by-step guide card</li><li>Bonus +50 XP code</li></ul>
+                <a class="main-button" href="contact.html?topic=kits">Order a kit</a>
+            </div>
+            <div class="tier pop reveal">
+                <span class="ribbon">MOST POPULAR</span>
+                <span class="ico">🧑‍🏫</span>
+                <h3>Guided Sessions</h3>
+                <div class="price">$45 <small>/ person</small></div>
+                <p>Small-group workshops led by someone who loves the thing they teach.</p>
+                <ul><li>Max 8 people per session</li><li>Pottery, painting, music, cooking</li><li>Passport stamp on completion</li></ul>
+                <a class="main-button" href="contact.html?topic=sessions">Book a session</a>
+            </div>
+            <div class="tier reveal">
+                <span class="ico">🏢</span>
+                <h3>Team Days</h3>
+                <div class="price">Custom <small>quote</small></div>
+                <p>A half-day away from the usual that your team will actually talk about.</p>
+                <ul><li>Tailored to your group</li><li>Team leaderboard &amp; challenges</li><li>On-site or remote</li></ul>
+                <a class="main-button" href="contact.html?topic=teams">Request a quote</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="library">
+        <div class="section-heading"><span></span><h2>The experience library</h2><span></span></div>
+        <p class="section-description">Free to try on your own. Tap one to read the dare, then mark it done to earn XP and a passport stamp.</p>
+
+        <div class="progress">
+            <div class="row"><span>Your progress</span><span id="prog-text">0 / 19</span></div>
+            <div class="bar"><i id="prog-fill"></i></div>
+        </div>
+
+        <div class="toolbar">
+            <button class="chip on" data-cat="all">✨ All</button>
+            <button class="chip" data-cat="creative">🎨 Creative</button>
+            <button class="chip" data-cat="adventure">⛰ Adventure</button>
+            <button class="chip" data-cat="relaxing">☁ Relaxing</button>
+            <button class="chip" data-cat="partner">🔗 With partners</button>
+            <button class="chip" data-cat="onsite">💻 Do it here</button>
+            <input id="search" type="search" placeholder="Search experiences…" aria-label="Search experiences">
+        </div>
+
+        <div class="cards" id="grid"></div>
+    </section>
+</main>
+
+<div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+        <button class="m-close" id="m-close" aria-label="Close">✕</button>
+        <div class="m-media" id="m-media"></div>
+        <div class="m-body">
+            <h3 id="m-title"></h3>
+            <p id="m-desc"></p>
+            <div class="m-meta" id="m-meta"></div>
+            <div class="m-actions" id="m-actions"></div>
+            <button class="main-button" id="m-btn">Mark as done</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+    (function () {
+        const grid = document.getElementById('grid');
+        const overlay = document.getElementById('overlay');
+        let cat = new URLSearchParams(location.search).get('cat') || 'all';
+        let q = '';
+        let openId = null;
+
+        function render() {
+            const S = TOS.state;
+            const list = TOS.EXPERIENCES.filter(function (e) {
+                const inCat = cat === 'all' || e.cat === cat ||
+                    (cat === 'partner' && e.partners && e.partners.length) || (cat === 'onsite' && e.onsite);
+                return inCat && (e.title + ' ' + e.tag + ' ' + e.desc).toLowerCase().includes(q);
+            });
+            grid.innerHTML = list.map(function (e) {
+                return '<article class="card' + (S.done.includes(e.id) ? ' done' : '') + '" data-id="' + e.id + '" tabindex="0">' +
+                    TOS.media(e) +
+                    '<span class="xp-chip">+' + e.xp + ' XP</span>' + (e.onsite ? '<span class="kind-chip">💻 Here</span>' : (e.partners ? '<span class="kind-chip">🔗 Partner</span>' : '')) + '<span class="stamp">✓</span>' +
+                    '<div class="card-content"><h3>' + e.title + '</h3><p>' + e.tag + '</p></div></article>';
+            }).join('') || '<p class="empty">Nothing matches yet. Try another word.</p>';
+
+            document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c.dataset.cat === cat); });
+            const n = S.done.length, t = TOS.EXPERIENCES.length;
+            document.getElementById('prog-text').textContent = n + ' / ' + t;
+            document.getElementById('prog-fill').style.width = (n / t * 100) + '%';
+        }
+
+        function openModal(id) {
+            const e = TOS.EXPERIENCES.find(function (x) { return x.id === id; });
+            if (!e) return;
+            openId = id;
+            document.getElementById('m-media').innerHTML = TOS.media(e);
+            document.getElementById('m-title').textContent = e.title;
+            document.getElementById('m-desc').textContent = e.desc;
+            document.getElementById('m-meta').innerHTML =
+                '<span>' + e.emoji + ' ' + e.tag + '</span><span>⏱ ' + e.time + '</span>' +
+                '<span>' + '🔥'.repeat(e.diff) + ' ' + ['', 'Easy', 'Medium', 'Bold'][e.diff] + '</span><span>+' + e.xp + ' XP</span>';
+            const acts = document.getElementById('m-actions');
+            acts.innerHTML = TOS.actionsHTML(e);
+            TOS.wireActions(acts, e);
+            updateBtn();
+            overlay.classList.add('open');
+        }
+
+        function updateBtn() {
+            const btn = document.getElementById('m-btn');
+            const done = TOS.state.done.includes(openId);
+            btn.disabled = done;
+            btn.textContent = done ? 'Stamped ✓' : 'Mark as done';
+        }
+
+        function close() { overlay.classList.remove('open'); }
+
+        grid.addEventListener('click', function (ev) {
+            const c = ev.target.closest('.card');
+            if (c) openModal(c.dataset.id);
+        });
+        grid.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { const c = ev.target.closest('.card'); if (c) openModal(c.dataset.id); }
+        });
+        document.getElementById('m-btn').onclick = function () {
+            if (TOS.complete(openId)) { TOS.confetti(80); }
+            updateBtn();
+        };
+        document.getElementById('m-close').onclick = close;
+        overlay.addEventListener('click', function (ev) { if (ev.target === overlay) close(); });
+        addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
+
+        document.querySelectorAll('.chip').forEach(function (c) {
+            c.onclick = function () { cat = c.dataset.cat; render(); };
+        });
+        document.getElementById('search').addEventListener('input', function (ev) {
+            q = ev.target.value.trim().toLowerCase();
+            render();
+        });
+
+        TOS.onUpdate(render);
+    })();
+</script>
+</body>
+</html>

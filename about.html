@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us — THE OTHER SIDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<main>
+    <section class="about reveal" style="padding-bottom:30px">
+        <p class="small-title">About us</p>
+        <h2>A world beyond your comfort zone.</h2>
+        <p>The Other Side is all about discovering new experiences, exploring hidden interests and becoming the person you've always wanted to be. We turn "someday" into "this afternoon" with small, friendly dares and a little bit of game design.</p>
+    </section>
+
+    <section class="section reveal">
+        <div class="section-heading"><span></span><h2>What we believe</h2><span></span></div>
+        <p class="section-description"></p>
+        <div class="values">
+            <div class="value"><span class="ico">🌱</span><h3>Small is brave</h3><p>You don't need a life overhaul. A twenty-minute dare can change your whole week.</p></div>
+            <div class="value"><span class="ico">🎲</span><h3>Play beats pressure</h3><p>Points, badges and streaks make trying new things feel like a game, not homework.</p></div>
+            <div class="value"><span class="ico">🪞</span><h3>You're not finished</h3><p>There are sides of you nobody has met yet, including you. Go find them.</p></div>
+        </div>
+    </section>
+
+    <section class="section reveal">
+        <div class="section-heading"><span></span><h2>The people behind it</h2><span></span></div>
+        <p class="section-description">Placeholder roles. Swap in your real team.</p>
+        <div class="team">
+            <div class="member"><div class="face" style="background:var(--creative)">🎨</div><h3>The Curator</h3><p>Finds the experiences worth your time.</p></div>
+            <div class="member"><div class="face" style="background:var(--adventure)">🧭</div><h3>The Guide</h3><p>Leads sessions and keeps things friendly.</p></div>
+            <div class="member"><div class="face" style="background:var(--relaxing)">🛠️</div><h3>The Builder</h3><p>Designs the games, badges and levels.</p></div>
+        </div>
+    </section>
+
+    <section class="section reveal">
+        <div class="section-heading"><span></span><h2>The level ladder</h2><span></span></div>
+        <p class="section-description">Every 100 XP is a new level. Here's the full climb.</p>
+        <div class="levels" id="levels"></div>
+    </section>
+
+    <section class="about reveal">
+        <h2>Ready to meet your other side?</h2>
+        <p>Start with a dare, a quiz or a conversation.</p>
+        <div class="btn-row" style="justify-content:center">
+            <a href="services.html" class="main-button">See our services →</a>
+            <a href="contact.html" class="ghost-button">Contact us</a>
+        </div>
+    </section>
+</main>
+
+<script src="script.js"></script>
+<script>
+    document.getElementById('levels').innerHTML = TOS.TITLES.map(function (t, i) {
+        const range = i === TOS.TITLES.length - 1 ? (i * 100) + '+ XP' : (i * 100) + ' – ' + (i * 100 + 99) + ' XP';
+        return '<div class="lvl"><span><b>Level ' + (i + 1) + '</b> · ' + t + '</span><span>' + range + '</span></div>';
+    }).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Write Your Own Quote — THE OTHER SIDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .qwrap { max-width: 860px; margin: 0 auto 60px; padding: 0 5%; }
+        .steps { display: flex; gap: 8px; justify-content: center; margin-bottom: 22px; }
+        .steps i { width: 44px; height: 6px; border-radius: 6px; background: var(--line); transition: .3s; }
+        .steps i.on { background: var(--gold); }
+        .qpanel { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 32px; box-shadow: 0 18px 40px rgba(32,61,51,.07); }
+        .qpanel h2 { font-size: 30px; margin-bottom: 6px; }
+        .qpanel .hint { color: var(--soft); margin-bottom: 22px; }
+        .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+        .opt { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px 10px; cursor: pointer; font: inherit; color: var(--green); text-align: center; transition: .2s; }
+        .opt span { display: block; font-size: 30px; margin-bottom: 4px; }
+        .opt:hover { border-color: var(--olive); transform: translateY(-3px); }
+        .opt.on { border-color: var(--gold); background: #FFF9E8; }
+        .nav-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+        .sub-h { font-family: 'Playfair Display', serif; font-size: 18px; margin: 22px 0 8px; }
+        .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pill { border: 1px solid var(--line); background: #fff; border-radius: 40px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; color: var(--green); }
+        .pill:hover { background: var(--green); color: #fff; }
+        .spark { background: var(--green); color: var(--cream); border-radius: 18px; padding: 16px 20px; margin-bottom: 10px; font-style: italic; }
+        textarea.q { width: 100%; min-height: 130px; border: 2px solid var(--line); border-radius: 18px; padding: 16px; font-family: 'Playfair Display', serif; font-size: 22px; line-height: 1.4; background: #fff; color: var(--green); resize: vertical; }
+        textarea.q:focus { outline: none; border-color: var(--gold); }
+        .meta-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 8px 2px 0; font-size: 13px; color: var(--soft); }
+        .author { padding: 9px 16px; border-radius: 40px; border: 1px solid var(--line); font: inherit; min-width: 180px; }
+        .themes { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 14px; }
+        .th { width: 44px; height: 44px; border-radius: 12px; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; }
+        .th.on { box-shadow: 0 0 0 3px var(--gold); }
+        #qcv { width: 100%; max-width: 420px; height: auto; border-radius: 18px; display: block; margin: 0 auto 18px; box-shadow: 0 14px 30px rgba(32,61,51,.18); }
+        .mine { margin-top: 36px; }
+        .mine .q-item { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; margin-bottom: 10px; }
+        .mine .q-item small { color: var(--soft); }
+        .mine .q-item p { font-family: 'Playfair Display', serif; font-style: italic; font-size: 18px; margin-top: 4px; color: var(--green); }
+        @media (max-width: 560px) { .qpanel { padding: 22px; } }
+    </style>
+</head>
+<body>
+
+<main>
+    <section class="page-hero">
+        <p class="small-title">Say it your way</p>
+        <h1>Write your own quote.</h1>
+        <p class="lead">Tell us what it is about and how you feel. We will hand you prompts, words and starters. The quote itself is always yours.</p>
+    </section>
+
+    <section class="qwrap">
+        <div class="steps" id="steps"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="qpanel" id="panel"></div>
+
+        <div class="mine" id="mine"></div>
+    </section>
+</main>
+
+<script src="script.js"></script>
+<script>
+    (function () {
+        /* ---------------- content ---------------- */
+        const TYPES = {
+            love:       { e: '💛', label: 'Love',        noun: 'love',        words: ['heart', 'home', 'stay', 'hands', 'warm', 'forever', 'chosen', 'fire'],
+                          prompts: ['What is one small thing love looked like to you?', 'When did you last feel truly loved, or wish you had?'] },
+            hope:       { e: '🌅', label: 'Hope',        noun: 'hope',        words: ['light', 'dawn', 'seed', 'tomorrow', 'open', 'rise', 'maybe', 'bloom'],
+                          prompts: ['What is the smallest light you can still see?', 'What are you quietly hoping will happen?'] },
+            loss:       { e: '🕊️', label: 'Loss',        noun: 'loss',        words: ['empty', 'echo', 'gone', 'ache', 'memory', 'quiet', 'miss', 'carry'],
+                          prompts: ['What do you still carry from what you lost?', 'What would you say to it if it could hear you?'] },
+            friendship: { e: '🤝', label: 'Friendship',  noun: 'friendship',  words: ['laugh', 'loyal', 'side', 'call', 'trust', 'know', 'together', 'real'],
+                          prompts: ['What did a true friend do that you never forgot?', 'What do you wish friends said out loud more?'] },
+            motivation: { e: '🚀', label: 'Motivation',  noun: 'effort',      words: ['start', 'step', 'build', 'climb', 'again', 'proof', 'push', 'earn'],
+                          prompts: ['What do you need to hear on a day you want to quit?', 'What is the next tiny step you can take?'] },
+            selfworth:  { e: '🪞', label: 'Self-worth',  noun: 'worth',       words: ['enough', 'deserve', 'mirror', 'whole', 'voice', 'soft', 'own', 'worthy'],
+                          prompts: ['What would you tell the younger you?', 'What do you believe about yourself that you want to change?'] },
+            gratitude:  { e: '🙏', label: 'Gratitude',   noun: 'gratitude',   words: ['thank', 'gift', 'enough', 'simple', 'morning', 'full', 'notice', 'small'],
+                          prompts: ['What ordinary thing are you secretly thankful for?', 'Who changed your life without knowing it?'] },
+            nostalgia:  { e: '📼', label: 'Nostalgia',   noun: 'the past',    words: ['summer', 'old', 'faded', 'back then', 'song', 'street', 'film', 'yesterday'],
+                          prompts: ['What smell, song or place takes you straight back?', 'What would you give one more day of?'] },
+            courage:    { e: '🦁', label: 'Courage',     noun: 'courage',     words: ['brave', 'shake', 'leap', 'afraid', 'anyway', 'stand', 'roar', 'door'],
+                          prompts: ['What scares you that you want to do anyway?', 'When were you braver than you felt?'] },
+            peace:      { e: '🌿', label: 'Peace',       noun: 'peace',       words: ['still', 'breath', 'slow', 'calm', 'tide', 'quiet', 'let go', 'soft'],
+                          prompts: ['What would it feel like to put everything down for a minute?', 'Where in your life is it quietest?'] }
+        };
+        const FEELINGS = {
+            broken:    { e: '💔', words: ['cracked', 'pieces', 'hollow', 'shatter', 'mend'],     prompt: 'What part of you feels broken, and what is still holding?' },
+            hopeful:   { e: '🌱', words: ['sprout', 'brighter', 'soon', 'dawn', 'believe'],       prompt: 'What is making you feel even a little hopeful?' },
+            angry:     { e: '🔥', words: ['burn', 'enough', 'storm', 'never again', 'loud'],       prompt: 'What is the anger protecting?' },
+            grateful:  { e: '🌼', words: ['blessed', 'thank', 'lucky', 'full', 'warm'],            prompt: 'What are you grateful for that you did not expect?' },
+            lonely:    { e: '🌙', words: ['alone', 'empty room', 'echo', 'distance', 'unheard'],   prompt: 'Who do you wish was here right now?' },
+            peaceful:  { e: '🕯️', words: ['still', 'soft', 'settle', 'breathe', 'quiet'],         prompt: 'What finally let you feel at peace?' },
+            excited:   { e: '⚡', words: ['spark', 'rush', 'finally', 'jump', 'alive'],            prompt: 'What are you buzzing about?' },
+            lost:      { e: '🧭', words: ['fog', 'detour', 'unsure', 'wander', 'north'],           prompt: 'What are you looking for the way back to?' },
+            tender:    { e: '🫶', words: ['gentle', 'fragile', 'hold', 'soft', 'care'],            prompt: 'Who or what do you want to handle gently?' },
+            fierce:    { e: '🐺', words: ['unbreakable', 'claw', 'stand', 'wild', 'rise'],         prompt: 'What are you ready to fight for?' },
+            tired:     { e: '🥱', words: ['heavy', 'rest', 'worn', 'slow', 'enough'],              prompt: 'What are you tired of carrying?' },
+            nostalgic: { e: '🎞️', words: ['remember', 'then', 'golden', 'faded', 'once'],          prompt: 'What moment do you keep replaying?' }
+        };
+        const VOICES = {
+            punchy: { e: '⚡', label: 'Short & punchy',   frames: ['{F}, but still ____.', '{T} taught me ____.', 'No more ____. Only ____.'] },
+            poetic: { e: '🪶', label: 'Poetic',           frames: ['{T} is a ____ that ____, and I am ____ in the {f} of it.', 'Somewhere between {f} and ____, I learned that {t} ____.'] },
+            gentle: { e: '🤲', label: 'Gentle advice',    frames: ['If you feel {f}, remember ____.', 'It is okay to feel {f}. {T} will ____ again.'] },
+            raw:    { e: '🗯️', label: 'Raw & honest',     frames: ['I will not pretend I am not {f}. {T} ____ and I ____.', 'The truth is, I am {f}, and {t} ____.'] }
+        };
+        const THEMES = [
+            { id: 'forest', a: '#203D33', b: '#2E5446', text: '#F8F3E9', accent: '#C9A24B' },
+            { id: 'sunset', a: '#C77D5A', b: '#C9A24B', text: '#FFFDF7', accent: '#203D33' },
+            { id: 'paper',  a: '#F8F3E9', b: '#EFE6D2', text: '#203D33', accent: '#C77D5A' },
+            { id: 'night',  a: '#1B2A41', b: '#324A5F', text: '#F4F1E8', accent: '#F2C14E' },
+            { id: 'mist',   a: '#B7C8CE', b: '#D8D9C6', text: '#203D33', accent: '#3E6B55' }
+        ];
+
+        /* ---------------- state ---------------- */
+        const $ = function (id) { return document.getElementById(id); };
+        const st = { step: 0, type: null, feelings: [], voice: 'poetic', text: '', author: TOS.state.name || '', theme: 'forest' };
+
+        function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+        function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        function fill(frame) {
+            const T = TYPES[st.type], f = st.feelings[0] || 'honest';
+            return frame.replace(/\{F\}/g, cap(f)).replace(/\{f\}/g, f).replace(/\{T\}/g, cap(T.noun)).replace(/\{t\}/g, T.noun);
+        }
+        function setSteps() { document.querySelectorAll('#steps i').forEach(function (d, i) { d.classList.toggle('on', i <= st.step); }); }
+
+        /* ---------------- screens ---------------- */
+        function screen0() {
+            $('panel').innerHTML = '<h2 class="serif">What kind of quote?</h2><p class="hint">Pick the theme your words will be about.</p><div class="opts">' +
+                Object.keys(TYPES).map(function (k) { return '<button class="opt' + (st.type === k ? ' on' : '') + '" data-k="' + k + '"><span>' + TYPES[k].e + '</span>' + TYPES[k].label + '</button>'; }).join('') + '</div>';
+            $('panel').querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { st.type = b.dataset.k; st.feelings = []; go(1); }; });
+        }
+
+        function screen1() {
+            const T = TYPES[st.type];
+            $('panel').innerHTML = '<h2 class="serif">How are you feeling about ' + T.noun + '?</h2><p class="hint">Choose up to three. Be honest, there are no wrong answers.</p><div class="opts">' +
+                Object.keys(FEELINGS).map(function (k) { return '<button class="opt' + (st.feelings.includes(k) ? ' on' : '') + '" data-k="' + k + '"><span>' + FEELINGS[k].e + '</span>' + cap(k) + '</button>'; }).join('') +
+                '</div><div class="nav-row"><button class="ghost-button" id="back">← Back</button><button class="main-button" id="next">Next →</button></div>';
+            $('panel').querySelectorAll('.opt').forEach(function (b) {
+                b.onclick = function () {
+                    const k = b.dataset.k, i = st.feelings.indexOf(k);
+                    if (i >= 0) st.feelings.splice(i, 1);
+                    else if (st.feelings.length < 3) st.feelings.push(k);
+                    else TOS.toast('Three is the max. Tap one to swap it out.');
+                    b.classList.toggle('on', st.feelings.includes(k));
+                    $('panel').querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', st.feelings.includes(x.dataset.k)); });
+                };
+            });
+            $('back').onclick = function () { go(0); };
+            $('next').onclick = function () { if (!st.feelings.length) { TOS.toast('Pick at least one feeling first 💭'); return; } go(2); };
+        }
+
+        function screen2() {
+            $('panel').innerHTML = '<h2 class="serif">How should it sound?</h2><p class="hint">Choose a voice. It changes the starters we give you.</p><div class="opts">' +
+                Object.keys(VOICES).map(function (k) { return '<button class="opt' + (st.voice === k ? ' on' : '') + '" data-k="' + k + '"><span>' + VOICES[k].e + '</span>' + VOICES[k].label + '</button>'; }).join('') +
+                '</div><div class="nav-row"><button class="ghost-button" id="back">← Back</button><button class="main-button" id="next">Start writing →</button></div>';
+            $('panel').querySelectorAll('.opt').forEach(function (b) {
+                b.onclick = function () { st.voice = b.dataset.k; $('panel').querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+            });
+            $('back').onclick = function () { go(1); };
+            $('next').onclick = function () { go(3); };
+        }
+
+        function screen3() {
+            const T = TYPES[st.type];
+            const sparks = T.prompts.concat(st.feelings.map(function (f) { return FEELINGS[f].prompt; }));
+            let words = T.words.slice(0, 5);
+            st.feelings.forEach(function (f) { words = words.concat(FEELINGS[f].words.slice(0, 4)); });
+            words = words.filter(function (w, i) { return words.indexOf(w) === i; });
+
+            $('panel').innerHTML =
+                '<h2 class="serif">' + T.e + ' ' + T.label + ' · ' + st.feelings.map(cap).join(', ') + '</h2>' +
+                '<p class="hint">Use the sparks to think, tap a starter or a word to drop it into your draft, then rewrite it until it sounds like you.</p>' +
+                '<div class="sub-h">Sparks to think about</div>' + sparks.map(function (x) { return '<div class="spark">' + esc(x) + '</div>'; }).join('') +
+                '<div class="sub-h">Starters (' + VOICES[st.voice].label.toLowerCase() + ')</div><div class="pills" id="starters">' +
+                VOICES[st.voice].frames.map(function (f) { const t = fill(f); return '<button class="pill" data-t="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' +
+                '<div class="sub-h">Word bank</div><div class="pills" id="words">' + words.map(function (w) { return '<button class="pill" data-w="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') + '</div>' +
+                '<div class="sub-h">Your quote</div>' +
+                '<textarea class="q" id="qtext" maxlength="220" placeholder="Start typing, or tap a starter above…"></textarea>' +
+                '<div class="meta-row"><span id="count">0 words</span><input class="author" id="author" maxlength="30" placeholder="Signed by (optional)"></div>' +
+                '<div class="nav-row"><button class="ghost-button" id="back">← Back</button><button class="main-button" id="next">Make my card →</button></div>';
+
+            const ta = $('qtext'); ta.value = st.text; $('author').value = st.author;
+            function count() { const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; $('count').textContent = n + ' word' + (n === 1 ? '' : 's') + ' · ' + ta.value.length + '/220'; }
+            ta.oninput = function () { st.text = ta.value; count(); };
+            $('author').oninput = function (e) { st.author = e.target.value; };
+            $('starters').onclick = function (e) { const b = e.target.closest('.pill'); if (!b) return; ta.value = (ta.value ? ta.value + ' ' : '') + b.dataset.t; st.text = ta.value; ta.focus(); count(); };
+            $('words').onclick = function (e) { const b = e.target.closest('.pill'); if (!b) return; ta.value = (ta.value && !/\s$/.test(ta.value) ? ta.value + ' ' : ta.value) + b.dataset.w; st.text = ta.value; ta.focus(); count(); };
+            $('back').onclick = function () { go(2); };
+            $('next').onclick = function () {
+                if (/_{2,}/.test(ta.value)) { TOS.toast('Fill in the blanks (____) with your own words ✍️'); return; }
+                if (ta.value.trim().split(/\s+/).length < 6) { TOS.toast('Write at least 6 words first ✍️'); return; }
+                go(4);
+            };
+            count();
+        }
+
+        function screen4() {
+            $('panel').innerHTML = '<h2 class="serif">Your quote, your card.</h2><p class="hint">Pick a look, then save it or share it.</p>' +
+                '<canvas id="qcv" width="1080" height="1080"></canvas>' +
+                '<div class="themes" id="themes" style="justify-content:center">' + THEMES.map(function (t) { return '<button class="th' + (st.theme === t.id ? ' on' : '') + '" data-id="' + t.id + '" style="background:linear-gradient(135deg,' + t.a + ',' + t.b + ')" aria-label="Theme ' + t.id + '"></button>'; }).join('') + '</div>' +
+                '<div class="nav-row" style="justify-content:center"><button class="ghost-button" id="edit">✎ Edit</button><button class="ghost-button" id="copy">Copy text</button><button class="ghost-button" id="png">⬇ Save PNG</button><button class="main-button" id="done">✓ Finish quote</button></div>';
+            drawCard();
+            $('themes').onclick = function (e) { const b = e.target.closest('.th'); if (!b) return; st.theme = b.dataset.id; $('themes').querySelectorAll('.th').forEach(function (x) { x.classList.toggle('on', x === b); }); drawCard(); };
+            $('edit').onclick = function () { go(3); };
+            $('copy').onclick = function () {
+                const t = '“' + st.text.trim() + '”' + (st.author.trim() ? ' — ' + st.author.trim() : '');
+                if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { TOS.toast('Copied ✓'); }, function () { TOS.toast('Could not copy. Select the text instead.'); });
+            };
+            $('png').onclick = function () { const a = document.createElement('a'); a.download = 'my-quote.png'; a.href = $('qcv').toDataURL('image/png'); a.click(); };
+            $('done').onclick = finish;
+        }
+
+        function drawCard() {
+            const c = $('qcv'), x = c.getContext('2d'), th = THEMES.find(function (t) { return t.id === st.theme; });
+            const g = x.createLinearGradient(0, 0, 1080, 1080); g.addColorStop(0, th.a); g.addColorStop(1, th.b);
+            x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+            if (th.id === 'night') { x.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 60; i++) { x.fillRect((i * 193) % 1080, (i * 337) % 1080, 3, 3); } }
+            x.strokeStyle = th.accent; x.lineWidth = 4; x.strokeRect(50, 50, 980, 980);
+            x.fillStyle = th.accent; x.font = '700 150px Georgia, serif'; x.textAlign = 'center'; x.fillText('“', 540, 260);
+
+            const text = st.text.trim();
+            let size = 72, lines;
+            function wrap(sz) {
+                x.font = 'italic 500 ' + sz + 'px "Playfair Display", Georgia, serif';
+                const words = text.split(/\s+/), out = []; let line = '';
+                words.forEach(function (w) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > 820 && line) { out.push(line); line = w; } else line = t; });
+                out.push(line); return out;
+            }
+            lines = wrap(size);
+            while (lines.length * size * 1.3 > 560 && size > 30) { size -= 4; lines = wrap(size); }
+            x.fillStyle = th.text; x.textAlign = 'center';
+            const total = lines.length * size * 1.3, y0 = 540 - total / 2 + size;
+            lines.forEach(function (l, i) { x.fillText(l, 540, y0 + i * size * 1.3); });
+
+            x.font = '600 34px "DM Sans", Arial, sans-serif'; x.fillStyle = th.accent;
+            if (st.author.trim()) x.fillText('— ' + st.author.trim(), 540, 900);
+            x.font = '500 24px "DM Sans", Arial, sans-serif'; x.globalAlpha = .7; x.fillStyle = th.text;
+            x.fillText('✧ THE OTHER SIDE', 540, 985); x.globalAlpha = 1;
+        }
+
+        function finish() {
+            const S = TOS.state;
+            S.myQuotes.push({ type: TYPES[st.type].label, feelings: st.feelings.slice(), text: st.text.trim(), author: st.author.trim(), date: TOS.today() });
+            if (S.myQuotes.length > 30) S.myQuotes.shift();
+            if (!TOS.complete('quote')) {
+                if (S.quoteDay !== TOS.today()) { S.quoteDay = TOS.today(); S.quoteToday = 0; }
+                if ((S.quoteToday || 0) < 3) { S.quoteToday = (S.quoteToday || 0) + 1; TOS.addXP(10, 'Quote written'); }
+                else { TOS.toast('Saved. Daily quote XP limit reached.'); TOS.save(); }
+            } else { TOS.save(); }
+            TOS.confetti(120);
+            const d = $('done'); d.textContent = 'Write another ✍️'; d.onclick = function () { st.text = ''; st.type = null; st.feelings = []; go(0); };
+            TOS.toast('✍️ Your quote is saved below. Write another any time.', true);
+            renderMine();
+        }
+
+        function renderMine() {
+            const list = TOS.state.myQuotes.slice().reverse();
+            $('mine').innerHTML = list.length ? '<h2 class="serif" style="font-size:28px;margin-bottom:14px">Your quotes</h2>' +
+                list.map(function (q) { return '<div class="q-item"><small>' + esc(q.type) + ' · ' + esc(q.feelings.join(', ')) + ' · ' + esc(q.date) + '</small><p>“' + esc(q.text) + '”' + (q.author ? ' — ' + esc(q.author) : '') + '</p></div>'; }).join('') : '';
+        }
+
+        function go(n) {
+            st.step = n; setSteps();
+            [screen0, screen1, screen2, screen3, screen4][n]();
+            if (n === 4 || n === 0) scrollTo({ top: 0 });
+        }
+
+        go(0);
+        TOS.onUpdate(renderMine);
+    })();
+</script>
+</body>
+</html>

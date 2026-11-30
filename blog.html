@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog &amp; Resources — THE OTHER SIDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<main>
+    <section class="page-hero">
+        <p class="small-title">Blog &amp; resources</p>
+        <h1>Ideas, guides and<br>small pushes.</h1>
+        <p class="lead">Read a post for +10 XP. Read three to unlock the Bookworm badge.</p>
+    </section>
+
+    <section class="section" style="padding-top:30px">
+        <div class="toolbar">
+            <button class="chip on" data-cat="all">✨ All</button>
+            <button class="chip" data-cat="Ideas">💡 Ideas</button>
+            <button class="chip" data-cat="Guides">🧭 Guides</button>
+            <button class="chip" data-cat="Stories">📖 Stories</button>
+            <input id="search" type="search" placeholder="Search posts…" aria-label="Search posts">
+        </div>
+        <div class="grid3" id="grid"></div>
+    </section>
+
+    <section class="section reveal" id="resources">
+        <div class="section-heading"><span></span><h2>Free resources</h2><span></span></div>
+        <p class="section-description">Small tools to get you started.</p>
+        <div class="res">
+            <div class="box">
+                <span class="ico">📋</span>
+                <h3>30-day checklist</h3>
+                <p>One tiny new thing for every day of the month. Downloads as a text file.</p>
+                <button class="main-button" id="dl">Download (+10 XP)</button>
+            </div>
+            <div class="box">
+                <span class="ico">📓</span>
+                <h3>Journal prompts</h3>
+                <p>Five questions to reflect on after you try something new.</p>
+                <button class="main-button" id="copy">Copy prompts</button>
+            </div>
+            <div class="box">
+                <span class="ico">🎲</span>
+                <h3>Dare generator</h3>
+                <p>No time to browse? Get a random dare right here.</p>
+                <div class="dare" id="dare">Press the button…</div>
+                <button class="ghost-button" id="roll">Give me a dare</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div class="overlay" id="overlay">
+    <div class="modal wide" role="dialog" aria-modal="true">
+        <button class="m-close" id="m-close" aria-label="Close">✕</button>
+        <div class="m-media" id="m-media"></div>
+        <div class="m-body" id="m-body"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+    (function () {
+        const POSTS = [
+            { id: 'post-hard', cat: 'Ideas', cls: 'creative', emoji: '🧠', time: '4 min', title: 'Why new things feel hard (and why it\'s worth it)', blurb: 'Your brain loves shortcuts. Here\'s how to outsmart it.',
+              body: ['Routines save energy, so anything unfamiliar registers as effort, even when it\'s something you would enjoy. That resistance is normal, not a sign you shouldn\'t try.', 'The trick is to shrink the first step until it\'s almost silly: one chord, one brushstroke, one different street on the way home.', 'Small wins stack up. After a few of them, the unfamiliar starts to feel less like a threat and more like an open door.'] },
+            { id: 'post-pottery', cat: 'Guides', cls: 'adventure', emoji: '🏺', time: '5 min', title: 'A beginner\'s guide to your first pottery class', blurb: 'What to wear, what to expect, and why wobbly is fine.',
+              body: ['Wear clothes you don\'t mind getting messy and keep your nails short. Most studios provide aprons, but clay finds a way.', 'Your first piece will be uneven, and that is the whole lesson. Centering clay takes weeks of practice, so don\'t judge your first bowl.', 'Ask the teacher to show you how to trim and glaze, and plan to come back: the real magic happens after the first firing.'] },
+            { id: 'post-route', cat: 'Ideas', cls: 'creative', emoji: '🧭', time: '3 min', title: 'Seven ways to take the long way home', blurb: 'Turn a boring commute into a tiny adventure.',
+              body: ['Get off one stop early. Walk a street you have only ever driven past. Follow the sound of music.', 'Pick a colour and look for it all the way home. Say hello to someone you normally ignore. Look up instead of at your phone.', 'The goal isn\'t to get anywhere. It\'s to remember that your own neighbourhood still has surprises in it.'] },
+            { id: 'post-chords', cat: 'Stories', cls: 'relaxing', emoji: '🎸', time: '4 min', title: 'How I learned three chords in a weekend', blurb: 'A story about patience, sore fingertips and one proud moment.',
+              body: ['I started on Friday evening with a borrowed guitar and a lot of doubt. My fingers hurt after ten minutes, so I took a break and tried again.', 'By Saturday night I could switch between three chords without looking. It sounded rough, but it sounded like music.', 'On Sunday I played a very short song for a friend. I was nervous, he clapped, and I haven\'t put the guitar down since.'] },
+            { id: 'post-phone', cat: 'Stories', cls: 'relaxing', emoji: '📵', time: '4 min', title: 'The phone-free hour: what actually happens', blurb: 'The first ten minutes are the hardest. After that, it gets interesting.',
+              body: ['For the first ten minutes my hand kept reaching for a phone that wasn\'t there. It felt like a tiny withdrawal.', 'Then I noticed things: the light on the wall, a bird outside, a thought I had been avoiding. I wrote it down.', 'An hour felt long and short at the same time. I now do it three evenings a week, and I sleep better.'] },
+            { id: 'post-hike', cat: 'Guides', cls: 'adventure', emoji: '🌄', time: '6 min', title: 'Planning a first solo sunrise hike', blurb: 'A calm, safe checklist for your first early start.',
+              body: ['Pick a short, well-marked trail and check sunrise time and weather the night before. Tell someone where you are going and when you expect to be back.', 'Pack water, a warm layer, a headlamp and a snack. Charge your phone and download an offline map.', 'Start early enough to arrive before the sun. Sit for a few minutes when you get there, because that quiet moment is the reason you came.'] }
+        ];
+
+        const CHECK = ['Take a different route to work', 'Eat lunch somewhere new', 'Learn one word in a new language', 'Draw something for 10 minutes', 'Call someone you haven\'t spoken to in a while', 'Try a food you\'ve never tasted', 'Go for a walk without your phone', 'Listen to a whole album from a genre you avoid', 'Write a postcard to future you', 'Cook a dish from another country', 'Visit a museum or gallery', 'Take photos of only one colour', 'Sit somewhere new and people-watch', 'Learn a simple card or magic trick', 'Try a free online class', 'Say yes to the next invitation', 'Rearrange one corner of your room', 'Write a short poem', 'Take a cold shower or a long hot bath', 'Visit a shop you\'ve never entered', 'Learn three chords on any instrument', 'Make something out of recycled materials', 'Read a few pages of a book you\'d normally skip', 'Watch a sunrise or sunset on purpose', 'Compliment a stranger', 'Spend one hour phone-free', 'Try a new sport or stretch routine', 'Plan a tiny trip within your city', 'Teach someone something you know', 'Write down what you learned this month'];
+        const PROMPTS = ['What did I try, and what surprised me?', 'When did I feel most curious during it?', 'What was harder than I expected?', 'What would I do differently next time?', 'What is the next tiny thing I want to try?'];
+
+        const grid = document.getElementById('grid');
+        const overlay = document.getElementById('overlay');
+        let cat = 'all', q = '';
+
+        function render() {
+            const S = TOS.state;
+            const list = POSTS.filter(function (p) { return (cat === 'all' || p.cat === cat) && (p.title + ' ' + p.blurb).toLowerCase().includes(q); });
+            grid.innerHTML = list.map(function (p) {
+                return '<button class="post' + (S.read.includes(p.id) ? ' read' : '') + '" data-id="' + p.id + '">' +
+                    '<div class="ph ' + p.cls + '">' + p.emoji + '</div>' +
+                    '<div class="body"><span class="meta">' + p.cat + ' · ' + p.time + '</span><h3>' + p.title + '</h3><p>' + p.blurb + '</p><span class="more">Read post →</span></div></button>';
+            }).join('') || '<p class="empty">No posts match yet.</p>';
+            document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); });
+        }
+
+        function open(id) {
+            const p = POSTS.find(function (x) { return x.id === id; });
+            document.getElementById('m-media').innerHTML = '<div class="ph ' + p.cls + '" style="font-size:90px">' + p.emoji + '</div>';
+            document.getElementById('m-body').innerHTML =
+                '<p class="small-title" style="margin-bottom:6px">' + p.cat + ' · ' + p.time + ' read</p><h3>' + p.title + '</h3>' +
+                p.body.map(function (t) { return '<p class="t">' + t + '</p>'; }).join('') +
+                '<a class="main-button" href="services.html#library">Try one of our experiences →</a>';
+            overlay.classList.add('open');
+            const S = TOS.state;
+            if (!S.read.includes(id)) { S.read.push(id); TOS.addXP(10, 'Read: ' + p.title.slice(0, 28) + '…'); }
+        }
+
+        function close() { overlay.classList.remove('open'); render(); }
+
+        grid.addEventListener('click', function (ev) { const b = ev.target.closest('.post'); if (b) open(b.dataset.id); });
+        document.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cat = b.dataset.cat; render(); }; });
+        document.getElementById('search').addEventListener('input', function (ev) { q = ev.target.value.trim().toLowerCase(); render(); });
+        document.getElementById('m-close').onclick = close;
+        overlay.addEventListener('click', function (ev) { if (ev.target === overlay) close(); });
+        addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
+
+        /* resources */
+        document.getElementById('dl').onclick = function () {
+            const text = 'THE OTHER SIDE: 30-DAY CHECKLIST\n\n' + CHECK.map(function (c, i) { return 'Day ' + (i + 1) + ': [ ] ' + c; }).join('\n') + '\n';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+            a.download = '30-day-other-side-checklist.txt';
+            document.body.appendChild(a); a.click(); a.remove();
+            const S = TOS.state;
+            if (!S.read.includes('res-checklist')) { S.read.push('res-checklist'); TOS.addXP(10, 'Downloaded the checklist'); }
+        };
+        document.getElementById('copy').onclick = function () {
+            const text = PROMPTS.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n');
+            const done = function () { TOS.toast('Prompts copied ✓'); };
+            if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { TOS.toast('Could not copy. Select and copy manually.'); });
+            else TOS.toast('Copy is not supported in this browser.');
+        };
+        document.getElementById('roll').onclick = function () {
+            const e = TOS.EXPERIENCES[Math.floor(Math.random() * TOS.EXPERIENCES.length)];
+            document.getElementById('dare').innerHTML = e.emoji + ' <b>' + e.title + '</b>: ' + e.desc + ' <a href="services.html#library"><u>See it</u></a>';
+        };
+
+        TOS.onUpdate(function () { if (!overlay.classList.contains('open')) render(); });
+    })();
+</script>
+</body>
+</html>

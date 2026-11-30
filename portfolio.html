@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio &amp; Case Studies — THE OTHER SIDE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<main>
+    <section class="page-hero">
+        <p class="small-title">Portfolio &amp; case studies</p>
+        <h1>Real curiosity,<br>real change.</h1>
+        <p class="lead">Six stories of people who tried one small thing and kept going. Open one to read the full case study (+5 XP).</p>
+    </section>
+
+    <section class="section" style="padding-top:30px">
+        <div class="toolbar">
+            <button class="chip on" data-cat="all">✨ All</button>
+            <button class="chip" data-cat="creative">🎨 Creative</button>
+            <button class="chip" data-cat="adventure">⛰ Adventure</button>
+            <button class="chip" data-cat="relaxing">☁ Relaxing</button>
+            <button class="chip" data-cat="team">🏢 Teams</button>
+        </div>
+        <div class="grid3" id="grid"></div>
+        <p class="note">Illustrative stories. Names and details are fictional placeholders to be replaced with your real case studies.</p>
+    </section>
+
+    <section class="about reveal">
+        <h2>Your story could be next.</h2>
+        <p>Pick a dare, take the quiz or book a session. Then come back and tell us what happened.</p>
+        <div class="btn-row" style="justify-content:center">
+            <a href="services.html" class="main-button">See our services →</a>
+            <a href="contact.html" class="ghost-button">Share your story</a>
+        </div>
+    </section>
+</main>
+
+<div class="overlay" id="overlay">
+    <div class="modal wide" role="dialog" aria-modal="true">
+        <button class="m-close" id="m-close" aria-label="Close">✕</button>
+        <div class="m-media" id="m-media"></div>
+        <div class="m-body" id="m-body"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+    (function () {
+        const CASES = [
+            { id: 'case-maya', cat: 'creative', emoji: '🏺', who: 'Maya, accountant', title: 'From spreadsheets to stoneware', blurb: 'One pottery evening turned into a monthly clay night.',
+              challenge: 'Maya hadn\'t made anything with her hands since school and felt stuck in a loop of screens and deadlines.',
+              did: 'She started with the "Make Something" pottery dare, then booked a guided session every other week for ten weeks.',
+              result: 'She now hosts a monthly clay night for friends and sold her first mug at a local market.',
+              tags: ['Pottery', '10 weeks', 'Level 7'], link: 'creative' },
+            { id: 'case-omar', cat: 'creative', emoji: '🎸', who: 'Omar, student', title: 'Three chords and a whole weekend', blurb: 'A borrowed guitar and one very patient friend.',
+              challenge: 'Omar always said he was "not musical" and avoided anything with a performance element.',
+              did: 'He took the "Learn 3 Chords" experience literally: three chords, one weekend, no pressure.',
+              result: 'He played a short song at a friend\'s birthday and has kept practising every day since.',
+              tags: ['Music', '1 weekend', 'Streak: 21 days'], link: 'creative' },
+            { id: 'case-lena', cat: 'adventure', emoji: '⛰️', who: 'Lena, designer', title: 'A sunrise that became a habit', blurb: 'One early alarm, then a weekly trail group.',
+              challenge: 'Lena spent her weekends indoors and had never hiked alone.',
+              did: 'She picked a nearby trail for a sunrise hike and invited two colleagues along.',
+              result: 'The group now meets every Saturday, and she has explored eleven new trails.',
+              tags: ['Hiking', '11 trails', 'Level 6'], link: 'adventure' },
+            { id: 'case-sam', cat: 'adventure', emoji: '🎟️', who: 'Sam, engineer', title: 'The year of saying yes', blurb: 'One rule: say yes to the next scary invitation.',
+              challenge: 'Sam turned down most social plans and felt his world getting smaller.',
+              did: 'He committed to the "Say Yes Once" dare, then repeated it monthly.',
+              result: 'He joined a climbing gym, made a new circle of friends and tried four sports in a year.',
+              tags: ['Social', '4 sports', 'Level 8'], link: 'adventure' },
+            { id: 'case-priya', cat: 'relaxing', emoji: '📵', who: 'Priya, nurse', title: 'The phone-free hour', blurb: 'One quiet hour changed her evenings.',
+              challenge: 'After long shifts, Priya scrolled until midnight and never felt rested.',
+              did: 'She tried one phone-free hour with a hot drink, and added stargazing on clear nights.',
+              result: 'She sleeps better, reads again and keeps a nightly journal of small things she notices.',
+              tags: ['Unplug', 'Journal', '30-day streak'], link: 'relaxing' },
+            { id: 'case-studio', cat: 'team', emoji: '🏢', who: 'A 12-person design studio', title: 'A team day away from screens', blurb: 'A half-day of pottery and a long lunch.',
+              challenge: 'The team was busy and tired, and conversations never went beyond project talk.',
+              did: 'They booked a Team Day: clay in the morning, a cook-together lunch, and a team leaderboard.',
+              result: 'The studio now runs one Experience Day each quarter, and the clay bowls sit on every desk.',
+              tags: ['Team Day', '12 people', 'Quarterly'], link: 'creative' }
+        ];
+
+        const grid = document.getElementById('grid');
+        const overlay = document.getElementById('overlay');
+        let cat = 'all';
+
+        function render() {
+            const S = TOS.state;
+            grid.innerHTML = CASES.filter(function (c) { return cat === 'all' || c.cat === cat; }).map(function (c) {
+                const cls = c.cat === 'team' ? 'team' : c.cat;
+                return '<button class="post reveal in' + (S.read.includes(c.id) ? ' read' : '') + '" data-id="' + c.id + '">' +
+                    '<div class="ph ' + cls + '">' + c.emoji + '</div>' +
+                    '<div class="body"><span class="meta">' + c.who + '</span><h3>' + c.title + '</h3><p>' + c.blurb + '</p><span class="more">Read case study →</span></div></button>';
+            }).join('');
+            document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); });
+        }
+
+        function open(id) {
+            const c = CASES.find(function (x) { return x.id === id; });
+            const cls = c.cat === 'team' ? 'team' : c.cat;
+            document.getElementById('m-media').innerHTML = '<div class="ph ' + cls + '" style="font-size:90px">' + c.emoji + '</div>';
+            document.getElementById('m-body').innerHTML =
+                '<p class="small-title" style="margin-bottom:6px">' + c.who + '</p><h3>' + c.title + '</h3>' +
+                '<div class="m-meta">' + c.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>' +
+                '<h4>The challenge</h4><p class="t">' + c.challenge + '</p>' +
+                '<h4>What they tried</h4><p class="t">' + c.did + '</p>' +
+                '<h4>The result</h4><p class="t">' + c.result + '</p>' +
+                '<a class="main-button" href="services.html?cat=' + c.link + '#library">Try something like this →</a>';
+            overlay.classList.add('open');
+            const S = TOS.state;
+            if (!S.read.includes(id)) { S.read.push(id); TOS.addXP(5, 'Read a case study'); }
+        }
+
+        grid.addEventListener('click', function (ev) { const b = ev.target.closest('.post'); if (b) open(b.dataset.id); });
+        document.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { cat = b.dataset.cat; render(); }; });
+        document.getElementById('m-close').onclick = function () { overlay.classList.remove('open'); render(); };
+        overlay.addEventListener('click', function (ev) { if (ev.target === overlay) { overlay.classList.remove('open'); render(); } });
+        addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { overlay.classList.remove('open'); render(); } });
+
+        TOS.onUpdate(function () { if (!overlay.classList.contains('open')) render(); });
+    })();
+</script>
+</body>
+</html>
