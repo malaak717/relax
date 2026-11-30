@@ -3,150 +3,153 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>THE OTHER SIDE</title>
-
+    <title>THE OTHER SIDE — Home</title>
     <link rel="stylesheet" href="style.css">
-
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-
 <body>
 
-    <!-- Navigation -->
-    <header class="navbar">
-        <a href="#home" class="logo">✧ THE OTHER SIDE.</a>
+<main>
 
-        <nav>
-            <a href="#home">Home</a>
-            <a href="#discover">Discover</a>
-            <a href="#quiz">Take the Quiz</a>
-            <a href="#about">About Us</a>
-        </nav>
-
-        <a href="#discover" class="nav-button">Start Exploring →</a>
-    </header>
-
-    <!-- Hero Section -->
+    <!-- Hero -->
     <section class="hero" id="home">
-
         <div class="hero-text">
-            <p class="small-title">YOUR JOURNEY STARTS HERE</p>
-
+            <p class="small-title">Your journey starts here</p>
             <h1>There's more<br>to you than you know.</h1>
-
-            <p class="subtitle">
-                A little curiosity can lead to a whole new you.
-            </p>
-
-            <a href="#discover" class="main-button">
-                Explore Your Side →
-            </a>
+            <p class="subtitle">A little curiosity can lead to a whole new you.</p>
+            <div class="btn-row">
+                <a href="services.html" class="main-button">Explore Your Side →</a>
+                <a href="quiz.html" class="ghost-button">Take the Quiz</a>
+            </div>
         </div>
 
         <div class="hero-image">
-            <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1000"
-            alt="Beautiful nature">
-
-            <div class="image-note">
-                Try.<br>Discover.<br>Grow.
-            </div>
+            <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1000" alt="Beautiful nature">
+            <div class="image-note">Try.<br>Discover.<br>Grow.</div>
+            <div class="level-float">Your level<b id="float-level">Curious</b></div>
         </div>
-
     </section>
 
-    <!-- Discover Section -->
-    <section class="discover" id="discover">
-
-        <div class="section-heading">
-            <span></span>
-            <h2>Explore Different Sides</h2>
-            <span></span>
+    <div class="marquee" aria-hidden="true">
+        <div>
+            <span>Try something new ✧</span><span>Get a little lost ✧</span><span>Make a mess ✧</span><span>Say yes ✧</span><span>Slow down ✧</span><span>Start before you're ready ✧</span>
+            <span>Try something new ✧</span><span>Get a little lost ✧</span><span>Make a mess ✧</span><span>Say yes ✧</span><span>Slow down ✧</span><span>Start before you're ready ✧</span>
         </div>
+    </div>
 
-        <p class="section-description">
-            Step out of your comfort zone and try something new.
-        </p>
-
-        <div class="cards">
-
-            <div class="card" data-category="creative">
-                <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=700" alt="Pottery">
-                <div class="card-content">
-                    <h3>Make Something</h3>
-                    <p>Discover your creative side.</p>
-                </div>
-            </div>
-
-            <div class="card" data-category="creative">
-                <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=700" alt="Painting">
-                <div class="card-content">
-                    <h3>Create Something</h3>
-                    <p>Express yourself through art.</p>
-                </div>
-            </div>
-
-            <div class="card" data-category="adventure">
-                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700" alt="Adventure">
-                <div class="card-content">
-                    <h3>Go Somewhere</h3>
-                    <p>Find your next adventure.</p>
-                </div>
-            </div>
-
-            <div class="card" data-category="relaxing">
-                <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=700" alt="Coffee">
-                <div class="card-content">
-                    <h3>Slow Down</h3>
-                    <p>Take a moment for yourself.</p>
-                </div>
-            </div>
-
+    <!-- Live stats -->
+    <section class="section reveal">
+        <div class="stats">
+            <div class="stat"><b id="s-xp">0</b><span>Total XP</span></div>
+            <div class="stat"><b id="s-lvl">1</b><span>Level</span></div>
+            <div class="stat"><b id="s-done">0</b><span>Experiences</span></div>
+            <div class="stat"><b id="s-streak">0</b><span>Day streak 🔥</span></div>
         </div>
-
     </section>
 
-    <!-- Mood Section -->
-    <section class="mood" id="quiz">
+    <!-- Daily quest -->
+    <section class="reveal" style="padding-bottom:50px">
+        <div class="quest">
+            <div>
+                <p class="small-title">Today's quest · +30 bonus XP</p>
+                <h3 id="q-title">…</h3>
+                <p id="q-desc"></p>
+                <button class="main-button" id="q-btn">I did it! ✓</button>
+            </div>
+            <div class="quest-emoji" id="q-emoji">✧</div>
+        </div>
+    </section>
 
+    <!-- Ways in -->
+    <section class="section reveal">
+        <div class="section-heading"><span></span><h2>Four ways in</h2><span></span></div>
+        <p class="section-description">Pick a door. Every one of them earns XP, unlocks badges and fills your passport.</p>
+        <div class="tiles">
+            <a class="tile" href="services.html"><span class="ico">🧭</span><h3>Experiences</h3><p>19 small experiences to try, many linked straight to the apps and sites that help you do them. Collect passport stamps.</p><em>Browse →</em></a>
+            <a class="tile" href="quiz.html"><span class="ico">🔮</span><h3>The Quiz</h3><p>Six questions, one archetype. Find out which side of you is hiding.</p><em>Take it →</em></a>
+            <a class="tile" href="spin.html"><span class="ico">🎡</span><h3>Spin</h3><p>Can't decide? Let the wheel dare you into something new.</p><em>Spin →</em></a>
+            <a class="tile" href="arcade.html"><span class="ico">🕹️</span><h3>Arcade</h3><p>Four quick games, a painting studio and more. Quick play, quick XP.</p><em>Play →</em></a>
+        </div>
+    </section>
+
+    <!-- Explore the site -->
+    <section class="section reveal">
+        <div class="section-heading"><span></span><h2>Go deeper</h2><span></span></div>
+        <p class="section-description">Services, stories and ideas from The Other Side.</p>
+        <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+            <a class="tile" href="services.html"><span class="ico">📦</span><h3>Services</h3><p>Experience kits, guided sessions and team days.</p><em>See services →</em></a>
+            <a class="tile" href="portfolio.html"><span class="ico">🌟</span><h3>Case studies</h3><p>Real stories of people who tried one small thing.</p><em>Read stories →</em></a>
+            <a class="tile" href="blog.html"><span class="ico">📚</span><h3>Blog &amp; resources</h3><p>Guides, ideas and a free 30-day checklist.</p><em>Start reading →</em></a>
+        </div>
+    </section>
+
+    <!-- Mood -->
+    <section class="mood reveal" id="quiz">
         <div class="mood-text">
             <h2>What are you in the mood for?</h2>
             <p>Your next favorite thing might be something you've never tried.</p>
         </div>
-
         <div class="mood-buttons">
-            <button onclick="filterCards('creative')">🎨 Creative</button>
-            <button onclick="filterCards('adventure')">⛰ Adventure</button>
-            <button onclick="filterCards('relaxing')">☁ Relaxing</button>
-            <button onclick="showAll()">✨ Show All</button>
+            <a href="services.html?cat=creative#library">🎨 Creative</a>
+            <a href="services.html?cat=adventure#library">⛰ Adventure</a>
+            <a href="services.html?cat=relaxing#library">☁ Relaxing</a>
+            <a href="spin.html">✨ Surprise me</a>
         </div>
-
     </section>
 
-    <!-- About Section -->
-    <section class="about" id="about">
+    <!-- How it works -->
+    <section class="section reveal">
+        <div class="section-heading"><span></span><h2>How it works</h2><span></span></div>
+        <p class="section-description">Curiosity, with a scoreboard.</p>
+        <div class="steps">
+            <div class="step"><h3>Try something</h3><p>Pick an experience, take the quiz or spin the wheel. Every action is worth XP.</p></div>
+            <div class="step"><h3>Level up</h3><p>Every 100 XP is a new level, from <i>Curious</i> all the way up to <i>Legend</i>.</p></div>
+            <div class="step"><h3>Collect proof</h3><p>Fill your passport with stamps, unlock 15 badges and keep a journal of your discoveries.</p></div>
+        </div>
+    </section>
 
+    <section class="about reveal">
         <h2>A world beyond your comfort zone.</h2>
-
-        <p>
-            The Other Side is all about discovering new experiences,
-            exploring hidden interests and becoming the person
-            you've always wanted to be.
-        </p>
-
-        <a href="#discover" class="main-button">
-            Find Your Next Experience →
-        </a>
-
+        <p>The Other Side is all about discovering new experiences, exploring hidden interests and becoming the person you've always wanted to be.</p>
+        <a href="services.html" class="main-button">Find Your Next Experience →</a>
     </section>
 
-    <!-- Footer -->
-    <footer>
-        <p>THE OTHER SIDE ©️ 2026</p>
-        <p>There's always another side to discover. ✧</p>
-    </footer>
+</main>
 
-    <script src="script.js"></script>
+<script src="script.js"></script>
+<script>
+    (function () {
+        const E = TOS.EXPERIENCES;
+        // deterministic daily pick
+        const d = TOS.today();
+        let h = 0; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+        const quest = E[h % E.length];
 
+        document.getElementById('q-title').textContent = quest.title + ' · ' + quest.tag;
+        document.getElementById('q-desc').textContent = quest.desc;
+        document.getElementById('q-emoji').textContent = quest.emoji;
+
+        const btn = document.getElementById('q-btn');
+        btn.onclick = function () {
+            const S = TOS.state;
+            if (S.dailyDone === d) return;
+            TOS.complete(quest.id);
+            S.dailyDone = d;
+            TOS.addXP(30, 'Daily quest bonus');
+            TOS.confetti(120);
+        };
+
+        TOS.onUpdate(function (S) {
+            document.getElementById('s-xp').textContent = S.xp;
+            document.getElementById('s-lvl').textContent = TOS.levelOf(S.xp);
+            document.getElementById('s-done').textContent = S.done.length + '/' + E.length;
+            document.getElementById('s-streak').textContent = S.streak;
+            document.getElementById('float-level').textContent = TOS.titleOf(S.xp);
+            const done = S.dailyDone === d;
+            btn.disabled = done;
+            btn.textContent = done ? 'Quest complete ✓ Come back tomorrow' : 'I did it! ✓';
+        });
+    })();
+</script>
 </body>
 </html>
