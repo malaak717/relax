@@ -25,7 +25,7 @@
             <button class="chip" data-cat="team">🏢 Teams</button>
         </div>
         <div class="grid3" id="grid"></div>
-        <p class="note">Illustrative stories. Names and details are fictional placeholders to be replaced with your real case studies.</p>
+        <p class="note">Illustrative stories. Names and details are fictional examples.</p>
     </section>
 
     <section class="about reveal">
@@ -91,7 +91,7 @@
             grid.innerHTML = CASES.filter(function (c) { return cat === 'all' || c.cat === cat; }).map(function (c) {
                 const cls = c.cat === 'team' ? 'team' : c.cat;
                 return '<button class="post reveal in' + (S.read.includes(c.id) ? ' read' : '') + '" data-id="' + c.id + '">' +
-                    '<div class="ph ' + cls + '">' + c.emoji + '</div>' +
+                    '<div class="pic">' + TOS.pic(c, cls) + '</div>' +
                     '<div class="body"><span class="meta">' + c.who + '</span><h3>' + c.title + '</h3><p>' + c.blurb + '</p><span class="more">Read case study →</span></div></button>';
             }).join('');
             document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); });
@@ -100,7 +100,7 @@
         function open(id) {
             const c = CASES.find(function (x) { return x.id === id; });
             const cls = c.cat === 'team' ? 'team' : c.cat;
-            document.getElementById('m-media').innerHTML = '<div class="ph ' + cls + '" style="font-size:90px">' + c.emoji + '</div>';
+            document.getElementById('m-media').innerHTML = TOS.pic(c, cls);
             document.getElementById('m-body').innerHTML =
                 '<p class="small-title" style="margin-bottom:6px">' + c.who + '</p><h3>' + c.title + '</h3>' +
                 '<div class="m-meta">' + c.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>' +
