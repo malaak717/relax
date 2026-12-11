@@ -45,17 +45,60 @@
         stellarium: { name: 'Stellarium Web', url: 'https://stellarium-web.org',       verb: 'Explore the sky on' }
     };
 
+    /* ---------- PHOTOS ----------
+       One place for every picture (services, case studies, blog posts).
+       Value = Unsplash photo id. If a photo ever fails to load, the card shows
+       an illustrated scene instead, so nothing is ever left empty. */
+    const U = id => 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=700&q=70';
+    const PHOTOS = {
+        // services
+        pottery: '1565193566173-7a0ee3dbe261', paint: '1513364776144-60967b0f800f', postcard: '1455390582262-044cdead277a',
+        chords: '1510915361894-db8b60106cb1', cook: '1556910103-1c02745aae4d', hike: '1464822759023-fed622ff2c3b',
+        route: '1469854523086-cc02fe5d8800', yes: '1492684223066-81342ee5ff30', sport: '1522163182402-834f871fd851',
+        coffee: '1445116572660-236099ec97a0', phonefree: '1500382017468-9049fed747ef', stars: '1519681393784-d120267933ba',
+        movie: '1536440136628-849c177e76a1', trip: '1488646953014-85cb44e25828', book: '1481627834876-b7833e8f5570',
+        album: '1511671782779-c97d3d27a1d4', language: '1546410531-bb4caa6b424d', digipaint: '1460661419201-fd4cecdf8a8b',
+        quote: '1471107340929-a87cd0f5b5f3',
+        // portfolio case studies
+        'case-maya': '1565193566173-7a0ee3dbe261', 'case-omar': '1510915361894-db8b60106cb1', 'case-lena': '1551632811-561732d1e306',
+        'case-sam': '1492684223066-81342ee5ff30', 'case-priya': '1500382017468-9049fed747ef', 'case-studio': '1522071820081-009f0129c71c',
+        // blog posts
+        'post-hard': '1501504905252-473c47e087f8', 'post-pottery': '1565193566173-7a0ee3dbe261', 'post-route': '1500530855697-b586d89ba3ee',
+        'post-chords': '1510915361894-db8b60106cb1', 'post-phone': '1512941937669-90a1b58e7e9c', 'post-hike': '1506905925346-21bda4d32df4'
+    };
+    const COLORS = { creative: '#C77D5A', adventure: '#3E6B55', relaxing: '#7F98A3', team: '#C9A24B' };
+
+    // illustrated scene (data URI), used if a photo cannot load
+    function art(emoji, cls) {
+        const c = COLORS[cls] || '#6C8573';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c + '" stop-opacity=".75"/><stop offset="1" stop-color="' + c + '"/></linearGradient></defs>' +
+            '<rect width="700" height="500" fill="url(#g)"/><circle cx="560" cy="120" r="70" fill="#F8F3E9" opacity=".35"/><circle cx="130" cy="90" r="40" fill="#F8F3E9" opacity=".2"/>' +
+            '<path d="M0 360 Q 150 280 300 350 T 700 330 V500 H0Z" fill="#203D33" opacity=".25"/><path d="M0 420 Q 200 350 380 420 T 700 400 V500 H0Z" fill="#203D33" opacity=".35"/>' +
+            '<text x="350" y="290" font-size="150" text-anchor="middle">' + emoji + '</text></svg>';
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+    function imgFallback(img) { img.onerror = null; img.src = art(img.dataset.e, img.dataset.c); }
+
+    // picture for any item (experience, case study, post): emoji base + photo on top
+    function pic(item, cls) {
+        cls = cls || item.cat;
+        const id = PHOTOS[item.id];
+        const src = item.img || (id ? U(id) : art(item.emoji, cls));
+        return '<div class="ph ' + cls + '">' + item.emoji + '</div>' +
+            '<img src="' + src + '" alt="' + (item.tag || item.title || '') + '" loading="lazy" data-e="' + item.emoji + '" data-c="' + cls + '" onerror="TOS.imgFallback(this)">';
+    }
+
     const EXPERIENCES = [
-        { id: 'pottery', cat: 'creative', emoji: '🏺', title: 'Make Something', tag: 'Pottery', desc: 'Shape a small bowl or mug with your own hands. Wobbly is the whole point.', img: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=700', xp: 40, diff: 2, time: '90 min', partners: ['meetup'] },
-        { id: 'paint', cat: 'creative', emoji: '🎨', title: 'Create Something', tag: 'Painting', desc: 'Grab any paint, any paper. No subject, no rules. Fill the page in 20 minutes.', img: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=700', xp: 30, diff: 1, time: '30 min' },
+        { id: 'pottery', cat: 'creative', emoji: '🏺', title: 'Make Something', tag: 'Pottery', desc: 'Shape a small bowl or mug with your own hands. Wobbly is the whole point.', xp: 40, diff: 2, time: '90 min', partners: ['meetup'] },
+        { id: 'paint', cat: 'creative', emoji: '🎨', title: 'Create Something', tag: 'Painting', desc: 'Grab any paint, any paper. No subject, no rules. Fill the page in 20 minutes.', xp: 30, diff: 1, time: '30 min' },
         { id: 'postcard', cat: 'creative', emoji: '✉️', title: 'Write to Future You', tag: 'Letter', desc: 'Write a postcard to yourself one year from now. Seal it. Hide it somewhere clever.', xp: 20, diff: 1, time: '15 min' },
         { id: 'chords', cat: 'creative', emoji: '🎸', title: 'Learn 3 Chords', tag: 'Music', desc: 'Pick any instrument and learn three chords. Three chords is enough to play a hundred songs.', xp: 35, diff: 2, time: '45 min', partners: ['justin'] },
         { id: 'cook', cat: 'creative', emoji: '🍜', title: 'Cook Somewhere Else', tag: 'Cooking', desc: 'Cook a dish from a country you have never been to. Bonus points for a strange ingredient.', xp: 30, diff: 2, time: '60 min', partners: ['allrecipes'] },
-        { id: 'hike', cat: 'adventure', emoji: '⛰️', title: 'Go Somewhere', tag: 'Hiking', desc: 'Pick a trail, a hill or a rooftop you have never visited and watch the sun come up from there.', img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700', xp: 50, diff: 3, time: 'Half day', partners: ['alltrails'] },
+        { id: 'hike', cat: 'adventure', emoji: '⛰️', title: 'Go Somewhere', tag: 'Hiking', desc: 'Pick a trail, a hill or a rooftop you have never visited and watch the sun come up from there.', xp: 50, diff: 3, time: 'Half day', partners: ['alltrails'] },
         { id: 'route', cat: 'adventure', emoji: '🧭', title: 'Take the Long Way', tag: 'Wander', desc: 'Go home a different way today. Notice three things you have never noticed before.', xp: 20, diff: 1, time: '20 min' },
         { id: 'yes', cat: 'adventure', emoji: '🎟️', title: 'Say Yes Once', tag: 'Social', desc: 'The next invitation that scares you a little? Say yes. Just once. See what happens.', xp: 40, diff: 3, time: 'An evening' },
         { id: 'sport', cat: 'adventure', emoji: '🏄', title: 'Try a New Sport', tag: 'Sport', desc: 'Climbing, paddleboarding, fencing, anything. Be a beginner on purpose.', xp: 45, diff: 3, time: '2 hours', partners: ['meetup'] },
-        { id: 'coffee', cat: 'relaxing', emoji: '☕', title: 'Slow Down', tag: 'Coffee', desc: 'Make a hot drink and drink it without a screen. Watch the steam. Do nothing else.', img: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=700', xp: 20, diff: 1, time: '15 min' },
+        { id: 'coffee', cat: 'relaxing', emoji: '☕', title: 'Slow Down', tag: 'Coffee', desc: 'Make a hot drink and drink it without a screen. Watch the steam. Do nothing else.', xp: 20, diff: 1, time: '15 min' },
         { id: 'phonefree', cat: 'relaxing', emoji: '📵', title: 'One Phone-Free Hour', tag: 'Unplug', desc: 'Put your phone in another room for one full hour. Notice what your mind reaches for.', xp: 25, diff: 2, time: '60 min' },
         { id: 'stars', cat: 'relaxing', emoji: '🌌', title: 'Watch the Sky', tag: 'Stargazing', desc: 'Lie down outside after dark and look up for ten minutes. Count how many stars you can find.', xp: 30, diff: 1, time: '30 min', partners: ['stellarium'] }
 ,
@@ -99,7 +142,7 @@
     const DEFAULT = {
         xp: 0, name: '', visited: [], done: [], badges: [], quiz: null, spins: 0,
         games: { memoryBest: null, bubbleBest: 0, simonBest: 0, wordBest: 0, triviaBest: 0, tileBest: 0, tileScore: 0, destBest: 0, played: [] },
-        journal: [], streak: 0, lastDay: '', dailyDone: '', secret: false, hello: false, read: [], paintings: 0, partnerOpened: [], myQuotes: []
+        journal: [], streak: 0, lastDay: '', dailyDone: '', secret: false, hello: false, read: [], paintings: 0, partnerOpened: [], myQuotes: [], photo: ''
     };
 
     function levelOf(xp) { return Math.floor(xp / 100) + 1; }
@@ -231,10 +274,7 @@
         });
     }
 
-    function media(e) {
-        return '<div class="ph ' + e.cat + '">' + e.emoji + '</div>' +
-            (e.img ? '<img src="' + e.img + '" alt="' + e.tag + '" loading="lazy" onerror="this.remove()">' : '');
-    }
+    function media(e) { return pic(e, e.cat); }
 
     function onUpdate(fn) { listeners.push(fn); fn(S); }
 
@@ -343,7 +383,7 @@
 
     window.TOS = {
         get state() { return S; },
-        EXPERIENCES, BADGES, PAGES, PLAY, TITLES, PARTNERS, openPartner, actionsHTML, wireActions,
+        EXPERIENCES, BADGES, PAGES, PLAY, TITLES, PARTNERS, openPartner, pic, imgFallback, actionsHTML, wireActions,
         levelOf, titleOf, today, addXP, complete, toast, confetti, media, onUpdate, save, reset
     };
 })();
