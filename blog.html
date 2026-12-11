@@ -92,7 +92,7 @@
             const list = POSTS.filter(function (p) { return (cat === 'all' || p.cat === cat) && (p.title + ' ' + p.blurb).toLowerCase().includes(q); });
             grid.innerHTML = list.map(function (p) {
                 return '<button class="post' + (S.read.includes(p.id) ? ' read' : '') + '" data-id="' + p.id + '">' +
-                    '<div class="ph ' + p.cls + '">' + p.emoji + '</div>' +
+                    '<div class="pic">' + TOS.pic(p, p.cls) + '</div>' +
                     '<div class="body"><span class="meta">' + p.cat + ' · ' + p.time + '</span><h3>' + p.title + '</h3><p>' + p.blurb + '</p><span class="more">Read post →</span></div></button>';
             }).join('') || '<p class="empty">No posts match yet.</p>';
             document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); });
@@ -100,7 +100,7 @@
 
         function open(id) {
             const p = POSTS.find(function (x) { return x.id === id; });
-            document.getElementById('m-media').innerHTML = '<div class="ph ' + p.cls + '" style="font-size:90px">' + p.emoji + '</div>';
+            document.getElementById('m-media').innerHTML = TOS.pic(p, p.cls);
             document.getElementById('m-body').innerHTML =
                 '<p class="small-title" style="margin-bottom:6px">' + p.cat + ' · ' + p.time + ' read</p><h3>' + p.title + '</h3>' +
                 p.body.map(function (t) { return '<p class="t">' + t + '</p>'; }).join('') +
