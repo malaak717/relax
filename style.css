@@ -645,3 +645,23 @@ footer a:hover { border-bottom-color: var(--green); }
 .nextv.t { width: 36px; height: 36px; font-size: 18px; margin: 0 auto 2px; display: flex; }
 .drop-ctrl { display: flex; gap: 10px; justify-content: center; }
 .drop-ctrl button { min-width: 64px; }
+
+/* ---------- IMAGES ON CARDS, FOUNDER, PASSPORT PHOTO ---------- */
+.post .pic { position: relative; height: 150px; overflow: hidden; }
+.post .pic .ph, .post .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: .5s; }
+.post:hover .pic img { transform: scale(1.06); }
+
+.founder { max-width: 860px; margin: 10px auto 0; padding: 0 5%; display: flex; gap: 36px; align-items: center; }
+.founder-photo { flex: 0 0 210px; }
+.founder-photo img, .founder-photo .initials { width: 210px; height: 210px; border-radius: 50%; object-fit: cover; border: 5px solid var(--gold); box-shadow: 0 18px 40px rgba(32,61,51,.18); display: flex; align-items: center; justify-content: center; background: var(--green); color: var(--cream); font-family: 'Playfair Display', serif; font-size: 70px; }
+.founder-text h3 { font-size: 34px; margin-bottom: 4px; }
+.founder-text .role { color: var(--gold); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: 13px; margin-bottom: 14px; }
+.founder-text p { color: var(--soft); line-height: 1.8; margin-bottom: 10px; }
+@media (max-width: 700px) { .founder { flex-direction: column; text-align: center; } .founder-photo { flex: none; } }
+
+.avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.avatar { background-size: cover; background-position: center; }
+.avatar.has-photo { border: 4px solid var(--gold); }
+.photo-btn { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--green); background: var(--card); border: 1px solid var(--line); border-radius: 40px; padding: 7px 14px; }
+.photo-btn:hover { border-color: var(--olive); }
+.photo-rm { background: none; border: none; color: var(--soft); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
